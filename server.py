@@ -93,6 +93,18 @@ def save_manifest(manifest):
         json.dump(manifest, f, indent=2)
 
 # --- Ingestion Logic ---
+def read_file_content(full_path, rel_path):
+    content = f"--- SOURCE DOCUMENT: {rel_path} ---\n\n"
+    if rel_path.lower().endswith(".pdf"):
+        from pypdf import PdfReader
+        reader = PdfReader(full_path)
+        for page in reader.pages:
+            content += (page.extract_text() or "") + "\n"
+    else:
+        with open(full_path, "r", encoding="utf-8", errors="ignore") as f:
+            content += f.read()
+    return content
+
 async def ingest_files():
     manifest = load_manifest()
     supported_exts = (".txt", ".md", ".html", ".pdf")
@@ -107,35 +119,31 @@ async def ingest_files():
                 mtime = os.path.getmtime(full_path)
                 last_modified = datetime.fromtimestamp(mtime).isoformat()
                 
-                # Retry if status was failed
                 if rel_path not in manifest or manifest[rel_path]["last_modified"] != last_modified or manifest[rel_path].get("status") == "failed":
                     new_files.append((full_path, rel_path, last_modified))
 
     if not new_files:
-        return 0
+        return {"added": 0, "failed": 0, "errors": []}
+
+    added = 0
+    failed = 0
+    errors = []
 
     try:
         rag = await get_rag()
         for full_path, rel_path, last_modified in new_files:
             try:
                 logger.info(f"Indexing {rel_path}...")
-                content = ""
-                if rel_path.lower().endswith(".pdf"):
-                    from pypdf import PdfReader
-                    reader = PdfReader(full_path)
-                    for page in reader.pages:
-                        content += (page.extract_text() or "") + "\n"
-                else:
-                    with open(full_path, "r", encoding="utf-8", errors="ignore") as f:
-                        content = f.read()
+                content = await asyncio.to_thread(read_file_content, full_path, rel_path)
                 
-                if content.strip():
+                if content.strip() and content.strip() != f"--- SOURCE DOCUMENT: {rel_path} ---":
                     await rag.ainsert(content)
                     manifest[rel_path] = {
                         "status": "indexed",
                         "last_modified": last_modified,
                         "indexed_at": datetime.now().isoformat()
                     }
+                    added += 1
                 else:
                     logger.warning(f"Skipping empty file {rel_path}")
             except Exception as e:
@@ -145,6 +153,8 @@ async def ingest_files():
                     "last_modified": last_modified,
                     "error": str(e)
                 }
+                failed += 1
+                errors.append({"filepath": rel_path, "reason": str(e)})
     except Exception as e:
         logger.error(f"Cannot ingest files: {e}")
         if isinstance(e, HTTPException):
@@ -152,7 +162,7 @@ async def ingest_files():
         raise HTTPException(status_code=500, detail=str(e))
     
     save_manifest(manifest)
-    return len(new_files)
+    return {"added": added, "failed": failed, "errors": errors}
 
 # --- FastAPI Lifespan (Startup/Shutdown) ---
 @asynccontextmanager
@@ -191,9 +201,11 @@ class QueryResponse(BaseModel):
     sources: List[str]
 
 class Document(BaseModel):
-    file_path: str
+    filename: str
+    filepath: str
+    file_type: str
+    indexed_at: str
     status: str
-    last_modified: str
 
 # --- API Endpoints ---
 @app.get("/api/health")
@@ -202,12 +214,28 @@ async def health_check():
 
 @app.post("/api/query", response_model=QueryResponse)
 async def query_index(request: QueryRequest):
+    valid_modes = ["naive", "local", "global", "hybrid", "mix"]
+    if request.mode not in valid_modes:
+        raise HTTPException(status_code=422, detail={
+            "error": True,
+            "message": f"Invalid mode. Must be one of: {', '.join(valid_modes)}",
+            "code": "INVALID_MODE"
+        })
     try:
         rag = await get_rag()
         response = await rag.aquery(request.query, param=QueryParam(mode=request.mode, enable_rerank=False))
+        response_text = str(response)
+        
+        manifest = load_manifest()
+        sources = []
+        for path in manifest.keys():
+            filename = os.path.basename(path)
+            if filename in response_text or path in response_text:
+                sources.append(path)
+                
         return {
-            "answer": str(response),
-            "sources": [] 
+            "answer": response_text,
+            "sources": sources 
         }
     except HTTPException:
         raise
@@ -215,22 +243,32 @@ async def query_index(request: QueryRequest):
         logger.error(f"Query error: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/api/documents", response_model=List[Document])
+@app.get("/api/documents", response_model=dict)
 async def list_documents():
     manifest = load_manifest()
     docs = []
     for path, info in manifest.items():
-        docs.append(Document(
-            file_path=path,
-            status=info["status"],
-            last_modified=info["last_modified"]
-        ))
-    return docs
+        docs.append({
+            "filename": os.path.basename(path),
+            "filepath": path,
+            "file_type": os.path.splitext(path)[1][1:] if "." in path else "unknown",
+            "indexed_at": info.get("indexed_at", info.get("last_modified")),
+            "status": info.get("status", "unknown")
+        })
+    return {"documents": docs}
 
 @app.post("/api/rescan")
 async def rescan():
-    added = await ingest_files()
-    return {"status": "completed", "added": added}
+    stats = await ingest_files()
+    success = stats["failed"] == 0
+    message = f"Re-scan completed with {stats['failed']} errors." if not success else f"Re-scan completed successfully. {stats['added']} new file(s) indexed."
+    return {
+        "success": success,
+        "message": message,
+        "added": stats["added"],
+        "failed": stats["failed"],
+        "errors": stats["errors"]
+    }
 
 # --- UI Serving ---
 UI_DIST_DIR = os.path.join(os.path.dirname(__file__), "ui", "dist")

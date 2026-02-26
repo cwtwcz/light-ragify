@@ -102,15 +102,15 @@ export const DocumentList = () => {
               <div className="flex items-center gap-2.5 mb-1.5">
                 <div className="shrink-0">{getStatusIcon(doc.status)}</div>
                 <span className="text-xs font-bold text-slate-700 truncate flex-1">
-                  {doc.file_path.split('/').pop()}
+                  {doc.filename}
                 </span>
               </div>
               <div className="flex items-center justify-between pl-6 text-[10px]">
-                <span className="text-slate-400 truncate max-w-[140px] font-medium" title={doc.file_path}>
-                  {doc.file_path}
+                <span className="text-slate-400 truncate max-w-[140px] font-medium" title={doc.filepath}>
+                  {doc.filepath}
                 </span>
                 <span className="text-slate-400 tabular-nums">
-                  {new Date(doc.last_modified).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                  {new Date(doc.indexed_at || Date.now()).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                 </span>
               </div>
             </div>

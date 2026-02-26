@@ -27,12 +27,19 @@ export const ChatPanel = ({ mode }: ChatPanelProps) => {
   const [loading, setLoading] = useState(false);
   const [sourcesExpanded, setSourcesExpanded] = useState<Record<number, boolean>>({});
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages]);
+
+  useEffect(() => {
+    if (!loading && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [loading]);
 
   const handleSend = async () => {
     if (!input.trim() || loading) return;
@@ -178,6 +185,7 @@ export const ChatPanel = ({ mode }: ChatPanelProps) => {
           <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl blur opacity-10 group-focus-within:opacity-20 transition duration-500"></div>
           <div className="relative flex items-center bg-white border border-slate-200 rounded-2xl shadow-lg shadow-slate-200/50 overflow-hidden focus-within:border-indigo-400 transition-all">
             <Input
+              ref={inputRef}
               placeholder="Ask anything about your documents..."
               value={input}
               onChange={(e) => setInput(e.target.value)}

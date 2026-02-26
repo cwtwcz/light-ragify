@@ -44,8 +44,8 @@
 
 ### Tests for User Story 1
 
-- [ ] T010 [P] [US1] Create backend integration test for `POST /api/query` in `tests/backend/test_query.py`
-- [ ] T011 [P] [US1] Create frontend component test for `ChatPanel` in `ui/src/components/ChatPanel.test.tsx`
+- [x] T010 [P] [US1] Create backend integration test for `POST /api/query` in `tests/backend/test_query.py`
+- [x] T011 [P] [US1] Create frontend component test for `ChatPanel` in `ui/src/components/ChatPanel.test.tsx`
 
 ### Implementation for User Story 1
 
@@ -68,8 +68,8 @@
 
 ### Tests for User Story 2
 
-- [ ] T018 [P] [US2] Create backend integration test for `GET /api/documents` in `tests/backend/test_documents.py`
-- [ ] T019 [P] [US2] Create frontend component test for `DocumentList` in `ui/src/components/DocumentList.test.tsx`
+- [x] T018 [P] [US2] Create backend integration test for `GET /api/documents` in `tests/backend/test_documents.py`
+- [x] T019 [P] [US2] Create frontend component test for `DocumentList` in `ui/src/components/DocumentList.test.tsx`
 
 ### Implementation for User Story 2
 
@@ -89,7 +89,7 @@
 
 ### Tests for User Story 3
 
-- [ ] T023 [P] [US3] Create backend integration test for `POST /api/rescan` in `tests/backend/test_rescan.py`
+- [x] T023 [P] [US3] Create backend integration test for `POST /api/rescan` in `tests/backend/test_rescan.py`
 
 ### Implementation for User Story 3
 
