@@ -15,10 +15,10 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create project structure: `server.py` at root and `ui/` directory per plan.md
-- [ ] T002 Initialize Python backend with `requirements.txt` and `.env` template
-- [ ] T003 Initialize React + Vite + Tailwind frontend in `ui/` directory
-- [ ] T004 [P] Configure shadcn/ui in `ui/components.json`
+- [x] T001 Create project structure: `server.py` at root and `ui/` directory per plan.md
+- [x] T002 Initialize Python backend with `requirements.txt` and `.env` template
+- [x] T003 Initialize React + Vite + Tailwind frontend in `ui/` directory
+- [x] T004 [P] Configure shadcn/ui in `ui/components.json`
 
 ---
 
@@ -26,11 +26,11 @@
 
 **Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
 
-- [ ] T005 Setup basic FastAPI application structure in `server.py`
-- [ ] T006 [P] Implement health check endpoint `GET /api/health` in `server.py`
-- [ ] T007 [P] Create base API client in `ui/src/lib/api-client.ts`
-- [ ] T008 [P] Define TypeScript types for API entities in `ui/src/lib/types.ts`
-- [ ] T009 [P] Configure Vitest for frontend and Pytest for backend
+- [x] T005 Setup basic FastAPI application structure in `server.py`
+- [x] T006 [P] Implement health check endpoint `GET /api/health` in `server.py`
+- [x] T007 [P] Create base API client in `ui/src/lib/api-client.ts`
+- [x] T008 [P] Define TypeScript types for API entities in `ui/src/lib/types.ts`
+- [x] T009 [P] Configure Vitest for frontend and Pytest for backend
 
 **Checkpoint**: Foundation ready - user story implementation can now begin
 
@@ -49,12 +49,12 @@
 
 ### Implementation for User Story 1
 
-- [ ] T012 [US1] Implement LightRAG initialization and document ingestion logic in `server.py`
-- [ ] T013 [US1] Implement `indexed_manifest.json` tracking for source mapping in `server.py`
-- [ ] T014 [US1] Implement `POST /api/query` endpoint in `server.py`
-- [ ] T015 [US1] Build `ChatPanel` component with message thread in `ui/src/components/ChatPanel.tsx`
-- [ ] T016 [US1] Create `SourceChip` component for source attribution in `ui/src/components/SourceChip.tsx`
-- [ ] T017 [US1] Integrate `ChatPanel` with `/api/query` in `ui/src/App.tsx`
+- [x] T012 [US1] Implement LightRAG initialization and document ingestion logic in `server.py`
+- [x] T013 [US1] Implement `indexed_manifest.json` tracking for source mapping in `server.py`
+- [x] T014 [US1] Implement `POST /api/query` endpoint in `server.py`
+- [x] T015 [US1] Build `ChatPanel` component with message thread in `ui/src/components/ChatPanel.tsx`
+- [x] T016 [US1] Create `SourceChip` component for source attribution in `ui/src/components/SourceChip.tsx`
+- [x] T017 [US1] Integrate `ChatPanel` with `/api/query` in `ui/src/App.tsx`
 
 **Checkpoint**: MVP Ready - User can ask questions and see sources.
 
@@ -73,9 +73,9 @@
 
 ### Implementation for User Story 2
 
-- [ ] T020 [US2] Implement `GET /api/documents` endpoint in `server.py`
-- [ ] T021 [US2] Create `DocumentList` component with file metadata in `ui/src/components/DocumentList.tsx`
-- [ ] T022 [US2] Add `DocumentList` panel/sidebar to main layout in `ui/src/App.tsx`
+- [x] T020 [US2] Implement `GET /api/documents` endpoint in `server.py`
+- [x] T021 [US2] Create `DocumentList` component with file metadata in `ui/src/components/DocumentList.tsx`
+- [x] T022 [US2] Add `DocumentList` panel/sidebar to main layout in `ui/src/App.tsx`
 
 **Checkpoint**: User Story 2 complete - Document browsing functional.
 
@@ -93,9 +93,9 @@
 
 ### Implementation for User Story 3
 
-- [ ] T024 [US3] Implement `POST /api/rescan` endpoint (blocking) in `server.py`
-- [ ] T025 [US3] Add "Re-scan" button with loading state to `DocumentList` in `ui/src/components/DocumentList.tsx`
-- [ ] T026 [US3] Handle scan results (added/failed counts) in UI feedback
+- [x] T024 [US3] Implement `POST /api/rescan` endpoint (blocking) in `server.py`
+- [x] T025 [US3] Add "Re-scan" button with loading state to `DocumentList` in `ui/src/components/DocumentList.tsx`
+- [x] T026 [US3] Handle scan results (added/failed counts) in UI feedback
 
 **Checkpoint**: User Story 3 complete - Index management functional.
 
@@ -109,9 +109,9 @@
 
 ### Implementation for User Story 4
 
-- [ ] T027 [US4] Create `QueryModeSelector` component in `ui/src/components/QueryModeSelector.tsx`
-- [ ] T028 [US4] Update `POST /api/query` in `server.py` to handle `mode` parameter
-- [ ] T029 [US4] Integrate mode selection into query state in `ui/src/App.tsx`
+- [x] T027 [US4] Create `QueryModeSelector` component in `ui/src/components/QueryModeSelector.tsx`
+- [x] T028 [US4] Update `POST /api/query` in `server.py` to handle `mode` parameter
+- [x] T029 [US4] Integrate mode selection into query state in `ui/src/App.tsx`
 
 **Checkpoint**: All user stories functional.
 
@@ -121,12 +121,12 @@
 
 **Purpose**: Improvements that affect multiple user stories and production readiness.
 
-- [ ] T030 [P] Implement Markdown rendering for assistant answers in `ui/src/components/ChatMessage.tsx`
-- [ ] T031 [P] Implement global error boundary and connection-error UI in `ui/src/App.tsx`
-- [ ] T032 [P] Implement collapsible source list for >10 sources in `ui/src/components/ChatPanel.tsx`
-- [ ] T033 Implement long-path truncation with hover tooltips in UI components
-- [ ] T034 [P] Configure FastAPI to serve static frontend build from `ui/dist`
-- [ ] T035 Final validation against `quickstart.md` scenarios
+- [x] T030 [P] Implement Markdown rendering for assistant answers in `ui/src/components/ChatMessage.tsx`
+- [x] T031 [P] Implement global error boundary and connection-error UI in `ui/src/App.tsx`
+- [x] T032 [P] Implement collapsible source list for >10 sources in `ui/src/components/ChatPanel.tsx`
+- [x] T033 Implement long-path truncation with hover tooltips in UI components
+- [x] T034 [P] Configure FastAPI to serve static frontend build from `ui/dist`
+- [x] T035 Final validation against `quickstart.md` scenarios
 
 ---
 

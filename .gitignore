@@ -31,6 +31,10 @@ ehthumbs_vista.db
 !.env.example
 lightrag_data/
 indexed_manifest.json
+inputs/*
+!inputs/.gitkeep
+rag_storage/*
+!rag_storage/.gitkeep
 
 # Python
 __pycache__/
